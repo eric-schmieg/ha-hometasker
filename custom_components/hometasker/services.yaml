@@ -1,0 +1,109 @@
+complete_task:
+  name: Complete task
+  description: Mark one or more HomeTasker tasks as completed and refresh immediately.
+  fields:
+    house_id:
+      name: House ID
+      description: Optional HomeTasker house ID (required only if multiple houses are configured).
+      example: 12345
+      selector:
+        number:
+          min: 1
+          mode: box
+    task_ids:
+      name: Task IDs
+      description: List of task IDs to mark as completed.
+      example: [101, 102]
+      selector:
+        object:
+    task_id:
+      name: Task ID
+      description: Single task ID to mark as completed (alternative to Task IDs).
+      example: 101
+      selector:
+        number:
+          min: 1
+          mode: box
+    completer_id:
+      name: Completer member ID
+      description: Optional house_user ID of the member completing the task. Defaults to your configured default completer.
+      example: 42
+      selector:
+        number:
+          min: 1
+          mode: box
+    next_deadline:
+      name: Next deadline
+      description: Optional override for the next deadline (YYYY-MM-DD).
+      example: "2026-12-05"
+      selector:
+        text:
+    completion_type:
+      name: Completion type
+      description: Optional completion type passed to HomeTasker (for example, SKIPPED).
+      selector:
+        text:
+
+skip_task:
+  name: Skip task
+  description: Skip the current occurrence of a HomeTasker task and refresh immediately.
+  fields:
+    house_id:
+      name: House ID
+      description: Optional HomeTasker house ID.
+      example: 12345
+      selector:
+        number:
+          min: 1
+          mode: box
+    task_id:
+      name: Task ID
+      description: ID of the task to skip.
+      required: true
+      example: 101
+      selector:
+        number:
+          min: 1
+          mode: box
+
+uncomplete_task:
+  name: Uncomplete task
+  description: Undo a task completion using its history log ID and refresh immediately.
+  fields:
+    house_id:
+      name: House ID
+      description: Optional HomeTasker house ID.
+      example: 12345
+      selector:
+        number:
+          min: 1
+          mode: box
+    task_id:
+      name: Task ID
+      description: ID of the task to restore.
+      required: true
+      example: 101
+      selector:
+        number:
+          min: 1
+          mode: box
+    log_id:
+      name: History log ID
+      description: Completion log ID from task history.
+      required: true
+      example: 999
+      selector:
+        text:
+
+refresh:
+  name: Refresh data
+  description: Immediately poll HomeTasker for updated houses, zones, tasks, and members.
+  fields:
+    house_id:
+      name: House ID
+      description: Optional HomeTasker house ID. Omit to refresh all configured HomeTasker entries.
+      example: 12345
+      selector:
+        number:
+          min: 1
+          mode: box

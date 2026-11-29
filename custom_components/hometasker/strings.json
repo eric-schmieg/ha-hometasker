@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to HomeTasker",
+        "description": "Choose how to authenticate with your HomeTasker account.",
+        "menu_options": {
+          "google": "Sign in with Google",
+          "refresh_token": "Enter HomeTasker Refresh Token"
+        }
+      },
+      "google": {
+        "title": "Google Sign-In",
+        "description": "1. Open the sign-in link below in your browser:\n\n[{auth_url}]({auth_url})\n\n2. Sign in with the Google account linked to HomeTasker.\n3. Copy the full redirect URL from your browser's address bar (containing `#id_token=...`) and paste it below.",
+        "data": {
+          "redirect_url": "Redirect URL (or id_token)"
+        }
+      },
+      "refresh_token": {
+        "title": "Refresh Token Sign-In",
+        "description": "Paste an existing HomeTasker backend refresh token.",
+        "data": {
+          "refresh_token": "Refresh Token"
+        }
+      },
+      "configure": {
+        "title": "Configure HomeTasker",
+        "description": "Choose which houses to monitor, the polling interval, and which To-do lists to create.",
+        "data": {
+          "houses": "Houses",
+          "scan_interval": "Polling interval (minutes)",
+          "enable_zone_todos": "Create per-Zone To-do lists",
+          "enable_house_todos": "Create per-House (All Tasks) To-do lists",
+          "enable_member_todos": "Create per-Member To-do lists"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate HomeTasker",
+        "description": "Your HomeTasker session has expired. Choose how to sign in again.",
+        "menu_options": {
+          "google": "Sign in with Google",
+          "refresh_token": "Enter HomeTasker Refresh Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to HomeTasker or Firebase.",
+      "invalid_auth": "Authentication failed. Check your redirect URL or refresh token and try again.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This HomeTasker account is already configured.",
+      "no_houses": "No houses were found on this HomeTasker account.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "HomeTasker Options",
+        "description": "Adjust monitored houses, polling frequency (15 minutes default; actions always refresh immediately), default completer, and To-do list scopes.",
+        "data": {
+          "houses": "Houses",
+          "scan_interval": "Polling interval (minutes)",
+          "default_completer": "Default member for To-do completions",
+          "enable_zone_todos": "Create per-Zone To-do lists",
+          "enable_house_todos": "Create per-House (All Tasks) To-do lists",
+          "enable_member_todos": "Create per-Member To-do lists"
+        }
+      }
+    }
+  }
+}
