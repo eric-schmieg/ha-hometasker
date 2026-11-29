@@ -2,7 +2,7 @@
 
 Home Assistant custom integration (HACS-compatible) for managing your [HomeTasker](https://hometasker.io) houses, zones, and household chores.
 
-> **Disclaimer:** This is an unofficial, unaffiliated project for managing your own [HomeTasker](https://hometasker.io) account in accordance with [HomeTasker's Terms of Use](https://hometasker.io/terms-of-use).
+> **Disclaimer:** This is an unofficial, unaffiliated, vibe-coded (AI-assisted) project provided as-is for managing your own [HomeTasker](https://hometasker.io) account in accordance with [HomeTasker's Terms of Use](https://hometasker.io/terms-of-use).
 
 ## Features
 
@@ -23,6 +23,10 @@ Home Assistant custom integration (HACS-compatible) for managing your [HomeTaske
 ## Installation via HACS
 
 Requires **Home Assistant 2024.12.0+** and [HACS](https://hacs.xyz/).
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=eric-schmieg&repository=ha-hometasker&category=integration)
+
+Or add it manually:
 
 1. In Home Assistant, open **HACS** → menu (`⋮`) → **Custom repositories**.
 2. Add `https://github.com/eric-schmieg/ha-hometasker` with category **Integration**, then click **Add**.
