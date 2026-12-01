@@ -282,6 +282,32 @@ class TestHelpers(unittest.TestCase):
             ),
             "Task 42 (Kitchen)",
         )
+        # Task names that already end with a parenthesized qualifier (even in another zone)
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34155924, "name": "Run Kreacher (Entry Way)"},
+                zone_name="Entire Home",
+                include_zone=True,
+            ),
+            "Run Kreacher (Entry Way)",
+        )
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34155904, "name": "Run Kreacher (Upstairs)"},
+                zone_name="Entire Home",
+                include_zone=True,
+            ),
+            "Run Kreacher (Upstairs)",
+        )
+        # Normal task whose zone name itself contains parentheses still gets tagged
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34156167, "name": "Replace hand towel"},
+                zone_name="Bathroom (Lower Level)",
+                include_zone=True,
+            ),
+            "Replace hand towel (Bathroom (Lower Level))",
+        )
 
 
 class TestApiClient(unittest.TestCase):

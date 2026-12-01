@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+import re
 from typing import Any
+
+_TRAILING_PAREN_RE = re.compile(r"\([^()]+\)\s*$")
 
 
 def parse_iso_date(value: Any) -> date | None:
@@ -161,7 +164,8 @@ def format_task_summary(
 
     When ``include_zone`` is True and ``zone_name`` is provided, appends
     `` (<zone_name>)`` unless the task name already contains the zone name
-    (case- and apostrophe-insensitively).
+    (case- and apostrophe-insensitively) or already ends with a parenthesized
+    qualifier (e.g. ``Run Kreacher (Entry Way)``).
     """
     raw_name = task.get("name")
     name = str(raw_name).strip() if raw_name is not None else ""
@@ -170,7 +174,11 @@ def format_task_summary(
 
     if include_zone and isinstance(zone_name, str):
         clean_zone = zone_name.strip()
-        if clean_zone and _normalize_text(clean_zone) not in _normalize_text(name):
+        if (
+            clean_zone
+            and _normalize_text(clean_zone) not in _normalize_text(name)
+            and not _TRAILING_PAREN_RE.search(name)
+        ):
             return f"{name} ({clean_zone})"
 
     return name
