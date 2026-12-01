@@ -53,27 +53,42 @@ def extract_items_list(payload: Any, *keys: str) -> list[dict[str, Any]]:
 
 
 def extract_executor_ids(task: dict[str, Any]) -> list[int]:
-    """Extract integer house_user IDs assigned to a task."""
+    """Extract active assignee house_user IDs for a task.
+
+    For rotating tasks (``is_rotation_enabled=True``), HomeTasker keeps the full
+    rotation queue in ``task_executors`` and stores the currently assigned
+    member in ``executor_id`` (falling back to the first queued executor).
+    For non-rotating/shared tasks, all assigned ``task_executors`` are returned
+    (falling back to ``executor_id`` if ``task_executors`` is empty or absent).
+    """
     raw = task.get("task_executors")
     if raw is None:
         raw = task.get("executors")
-    if not isinstance(raw, list):
-        return []
     ids: list[int] = []
     seen: set[int] = set()
-    for item in raw:
-        candidate: int | None = None
-        if isinstance(item, dict):
-            for key in ("house_user_id", "id", "user_id"):
-                candidate = parse_int(item.get(key))
-                if candidate is not None:
-                    break
-        else:
-            candidate = parse_int(item)
-        if candidate is not None and candidate not in seen:
-            seen.add(candidate)
-            ids.append(candidate)
-    return ids
+    if isinstance(raw, list):
+        for item in raw:
+            candidate: int | None = None
+            if isinstance(item, dict):
+                for key in ("house_user_id", "id", "user_id"):
+                    candidate = parse_int(item.get(key))
+                    if candidate is not None:
+                        break
+            else:
+                candidate = parse_int(item)
+            if candidate is not None and candidate not in seen:
+                seen.add(candidate)
+                ids.append(candidate)
+
+    active_executor = parse_int(task.get("executor_id"))
+    if task.get("is_rotation_enabled") is True:
+        if active_executor is not None:
+            return [active_executor]
+        return [ids[0]] if ids else []
+
+    if ids:
+        return ids
+    return [active_executor] if active_executor is not None else []
 
 
 def is_task_completed(task: dict[str, Any]) -> bool:

@@ -126,6 +126,61 @@ class TestHelpers(unittest.TestCase):
         )
         self.assertEqual(helpers.extract_executor_ids({}), [])
 
+    def test_extract_executor_ids_rotation_and_shared(self) -> None:
+        # Rotating task with executor_id not at index 0 returns only active executor_id
+        self.assertEqual(
+            helpers.extract_executor_ids(
+                {
+                    "is_rotation_enabled": True,
+                    "executor_id": 59744,
+                    "task_executors": [59743, 59744],
+                }
+            ),
+            [59744],
+        )
+        # Rotating task without executor_id falls back to first queued executor
+        self.assertEqual(
+            helpers.extract_executor_ids(
+                {
+                    "is_rotation_enabled": True,
+                    "executor_id": None,
+                    "task_executors": [59743, 59744],
+                }
+            ),
+            [59743],
+        )
+        # Rotating task with empty queue and no executor_id returns empty list
+        self.assertEqual(
+            helpers.extract_executor_ids(
+                {
+                    "is_rotation_enabled": True,
+                    "task_executors": [],
+                }
+            ),
+            [],
+        )
+        # Non-rotation shared task returns all assigned executors
+        self.assertEqual(
+            helpers.extract_executor_ids(
+                {
+                    "is_rotation_enabled": False,
+                    "executor_id": 59743,
+                    "task_executors": [59743, 59744],
+                }
+            ),
+            [59743, 59744],
+        )
+        # Non-rotation task with only executor_id (no task_executors) falls back to executor_id
+        self.assertEqual(
+            helpers.extract_executor_ids(
+                {
+                    "is_rotation_enabled": False,
+                    "executor_id": 59744,
+                }
+            ),
+            [59744],
+        )
+
     def test_classify_task_due(self) -> None:
         today = date(2026, 11, 28)
         self.assertEqual(
