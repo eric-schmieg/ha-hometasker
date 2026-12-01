@@ -220,6 +220,69 @@ class TestHelpers(unittest.TestCase):
             helpers.resolve_default_completer_id(members, None, None, None), 10
         )
 
+    def test_format_task_summary(self) -> None:
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34156088, "name": "Empty garbage"},
+                zone_name="Kitchen",
+                include_zone=True,
+            ),
+            "Empty garbage (Kitchen)",
+        )
+        # Per-room list leaves summary clean without repeating room name
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34156088, "name": "Empty garbage"},
+                zone_name="Kitchen",
+                include_zone=False,
+            ),
+            "Empty garbage",
+        )
+        # Guard against double-tagging when room name is already present
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34155924, "name": "Run Kreacher (Entry Way)"},
+                zone_name="Entry Way",
+                include_zone=True,
+            ),
+            "Run Kreacher (Entry Way)",
+        )
+        # Case-insensitive substring guard
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34156086, "name": "Wipe kitchen surfaces"},
+                zone_name="Kitchen",
+                include_zone=True,
+            ),
+            "Wipe kitchen surfaces",
+        )
+        # Curly vs straight apostrophe guard
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 1, "name": "Tidy Eric's Room"},
+                zone_name="Eric\u2019s Room",
+                include_zone=True,
+            ),
+            "Tidy Eric's Room",
+        )
+        # Missing/blank zone_name leaves summary unchanged; blank name falls back to Task <id>
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 34156088, "name": "Empty garbage"},
+                zone_name="   ",
+                include_zone=True,
+            ),
+            "Empty garbage",
+        )
+        self.assertEqual(
+            helpers.format_task_summary(
+                {"id": 42, "name": ""},
+                zone_name="Kitchen",
+                include_zone=True,
+            ),
+            "Task 42 (Kitchen)",
+        )
+
 
 class TestApiClient(unittest.TestCase):
     """Tests for async API client refresh, guards, and edit merge."""

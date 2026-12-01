@@ -29,6 +29,7 @@ from .entity import (
 )
 from .helpers import (
     extract_executor_ids,
+    format_task_summary,
     is_task_completed,
     parse_int,
     parse_iso_date,
@@ -37,10 +38,17 @@ from .helpers import (
 SUPPORTED_TODO_FEATURES = TodoListEntityFeature.UPDATE_TODO_ITEM
 
 
-def _task_to_todo_item(task: dict[str, Any]) -> TodoItem:
+def _task_to_todo_item(
+    task: dict[str, Any],
+    *,
+    zone_name: str | None = None,
+    include_zone: bool = False,
+) -> TodoItem:
     return TodoItem(
         uid=str(task["id"]),
-        summary=str(task.get("name") or f"Task {task['id']}"),
+        summary=format_task_summary(
+            task, zone_name=zone_name, include_zone=include_zone
+        ),
         status=(
             TodoItemStatus.COMPLETED
             if is_task_completed(task)
@@ -55,6 +63,7 @@ class HomeTaskerBaseTodoListEntity(HomeTaskerEntity, TodoListEntity):
     """Base TodoListEntity backed by HomeTasker tasks."""
 
     _attr_supported_features = SUPPORTED_TODO_FEATURES
+    _include_zone_in_summary: bool = False
 
     def _filtered_tasks(self, house_data: HouseData) -> list[dict[str, Any]]:
         raise NotImplementedError
@@ -82,7 +91,24 @@ class HomeTaskerBaseTodoListEntity(HomeTaskerEntity, TodoListEntity):
                 parse_int(t.get("id")) or 0,
             )
         )
-        return [_task_to_todo_item(task) for task in tasks]
+        items: list[TodoItem] = []
+        for task in tasks:
+            zone_name: str | None = None
+            if self._include_zone_in_summary:
+                zone_id = parse_int(task.get("zone_id"))
+                zone = house_data.zones.get(zone_id) if zone_id is not None else None
+                if isinstance(zone, dict):
+                    raw_zone = zone.get("name")
+                    if raw_zone is not None:
+                        zone_name = str(raw_zone)
+            items.append(
+                _task_to_todo_item(
+                    task,
+                    zone_name=zone_name,
+                    include_zone=self._include_zone_in_summary,
+                )
+            )
+        return items
 
     async def async_update_todo_item(self, item: TodoItem) -> None:
         """Mark a HomeTasker task complete and refresh immediately."""
@@ -160,6 +186,7 @@ class HomeTaskerHouseTodoListEntity(HomeTaskerBaseTodoListEntity):
     """Todo list containing all tasks across a HomeTasker house."""
 
     _attr_name = "All Tasks"
+    _include_zone_in_summary = True
 
     def __init__(
         self,
@@ -177,6 +204,8 @@ class HomeTaskerHouseTodoListEntity(HomeTaskerBaseTodoListEntity):
 
 class HomeTaskerMemberTodoListEntity(HomeTaskerBaseTodoListEntity):
     """Todo list scoped to tasks assigned to a specific house member."""
+
+    _include_zone_in_summary = True
 
     def __init__(
         self,

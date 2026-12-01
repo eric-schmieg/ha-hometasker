@@ -144,3 +144,33 @@ def resolve_default_completer_id(
                     return member_id
 
     return next(iter(members))
+
+
+def _normalize_text(value: str) -> str:
+    """Normalize text for case- and apostrophe-insensitive substring checks."""
+    return value.replace("\u2018", "'").replace("\u2019", "'").casefold()
+
+
+def format_task_summary(
+    task: dict[str, Any],
+    zone_name: str | None = None,
+    *,
+    include_zone: bool = False,
+) -> str:
+    """Format a task summary for a Home Assistant To-do item.
+
+    When ``include_zone`` is True and ``zone_name`` is provided, appends
+    `` (<zone_name>)`` unless the task name already contains the zone name
+    (case- and apostrophe-insensitively).
+    """
+    raw_name = task.get("name")
+    name = str(raw_name).strip() if raw_name is not None else ""
+    if not name:
+        name = f"Task {task.get('id')}"
+
+    if include_zone and isinstance(zone_name, str):
+        clean_zone = zone_name.strip()
+        if clean_zone and _normalize_text(clean_zone) not in _normalize_text(name):
+            return f"{name} ({clean_zone})"
+
+    return name
